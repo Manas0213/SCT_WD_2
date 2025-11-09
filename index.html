@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillCraft Task 02 – Stopwatch Web Application</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #0b1020;
+      color: #f0f4ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    .container {
+      background: #121936;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      width: 320px;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #4fd1c5;
+      letter-spacing: 1px;
+    }
+    .display {
+      font-size: 2.5rem;
+      margin: 10px 0 20px;
+      letter-spacing: 2px;
+      background: #0e152a;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .buttons button {
+      background: #4fd1c5;
+      border: none;
+      margin: 5px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .buttons button:hover {
+      background: #7aa2ff;
+    }
+    .buttons button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .laps {
+      margin-top: 20px;
+      max-height: 120px;
+      overflow-y: auto;
+      background: #0e152a;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .lap {
+      padding: 4px 0;
+      border-bottom: 1px solid #1e2a4a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Stopwatch</h1>
+    <div class="display" id="display">00:00:00</div>
+    <div class="buttons">
+      <button id="start">Start</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="reset">Reset</button>
+      <button id="lap" disabled>Lap</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let isRunning = false;
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('start');
+    const pauseBtn = document.getElementById('pause');
+    const resetBtn = document.getElementById('reset');
+    const lapBtn = document.getElementById('lap');
+    const laps = document.getElementById('laps');
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      const centiseconds = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+      return `${minutes}:${seconds}:${centiseconds}`;
+    }
+
+    function updateDisplay() {
+      const now = Date.now();
+      elapsedTime = now - startTime;
+      display.textContent = formatTime(elapsedTime);
+    }
+
+    function startStopwatch() {
+      if (!isRunning) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(updateDisplay, 10);
+        isRunning = true;
+        startBtn.textContent = 'Resume';
+        pauseBtn.disabled = false;
+        lapBtn.disabled = false;
+      }
+    }
+
+    function pauseStopwatch() {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+      }
+    }
+
+    function resetStopwatch() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      elapsedTime = 0;
+      display.textContent = '00:00:00';
+      laps.innerHTML = '';
+      startBtn.textContent = 'Start';
+      pauseBtn.disabled = true;
+      lapBtn.disabled = true;
+    }
+
+    function recordLap() {
+      if (isRunning) {
+        const lapTime = formatTime(elapsedTime);
+        const lapElement = document.createElement('div');
+        lapElement.classList.add('lap');
+        lapElement.textContent = `Lap ${laps.childElementCount + 1}: ${lapTime}`;
+        laps.prepend(lapElement);
+      }
+    }
+
+    startBtn.addEventListener('click', startStopwatch);
+    pauseBtn.addEventListener('click', pauseStopwatch);
+    resetBtn.addEventListener('click', resetStopwatch);
+    lapBtn.addEventListener('click', recordLap);
+  </script>
+</body>
+</html>
